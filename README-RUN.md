@@ -76,7 +76,7 @@ On startup, `server.js`:
 So normally you only need to ensure MySQL is running and that the app can connect to the configured database.
 
 ## Important: if data base error occurs insert code into XAMPP
-
+```bat
 CREATE TABLE IF NOT EXISTS users (
   id INT AUTO_INCREMENT PRIMARY KEY,
   fullname VARCHAR(100) NOT NULL,
@@ -108,4 +108,4 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 
 -- Helpful index
 CREATE INDEX IF NOT EXISTS idx_logs_timestamp ON logs(timestamp);
-
+```
