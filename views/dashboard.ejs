@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FCU Bell Dashboard</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+  <section class="dashboard-page" style="display:flex;">
+
+    <aside class="sidebar">
+
+      <div>
+        <div class="profile-section">
+          <img src="/pfp.jpg" alt="Profile">
+          <h2><%= user && user.role ? user.role.toUpperCase() : '' %></h2>
+        </div>
+
+        <nav class="menu">
+          <a href="#" class="active">
+            <i class="fa-solid fa-gauge"></i>
+            Dashboard
+          </a>
+
+          <a href="#" class="">
+            <i class="fa-solid fa-calendar-days"></i>
+            Schedule
+          </a>
+
+          <% if (user && user.role === 'Admin') { %>
+            <a href="/users" class="">
+              <i class="fa-solid fa-users"></i>
+              User Management
+            </a>
+          <% } %>
+
+          <a href="#" class="">
+            <i class="fa-solid fa-hand"></i>
+            Manual
+          </a>
+        </nav>
+      </div>
+
+      <div class="logout">
+        <form action="/logout" method="POST" style="margin:0;">
+          <button type="submit" style="all:unset; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; background:#e63946; color:white; text-decoration:none; padding:14px; border-radius:12px; transition:0.3s;">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Sign Out
+          </button>
+        </form>
+      </div>
+
+    </aside>
+
+    <main class="main-content">
+
+      <section class="page-title">
+        <h2>Smart School Bell Automation System</h2>
+        <p>FCU Elementary Department – Web Dashboard</p>
+      </section>
+
+      <section class="cards">
+        <div class="card">
+          <i class="fa-regular fa-clock"></i>
+          <h3>Current Time</h3>
+          <p id="currentTime">08:15:23 AM</p>
+        </div>
+
+        <div class="card">
+          <i class="fa-regular fa-bell"></i>
+          <h3>Next Bell</h3>
+          <p>08:30 AM – Start of Class</p>
+        </div>
+
+        <div class="card">
+          <i class="fa-solid fa-battery-three-quarters"></i>
+          <h3>Battery Status</h3>
+          <p>85% (Normal)</p>
+        </div>
+
+        <div class="card">
+          <i class="fa-solid fa-gear"></i>
+          <h3>System Mode</h3>
+          <p>Automatic</p>
+        </div>
+      </section>
+
+      <section class="table-section">
+
+        <h2>Bell Schedule & Custom Audio</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Description</th>
+              <th>Audio File</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td>07:45 AM</td>
+              <td>Flag Ceremony</td>
+              <td>anthem.mp3</td>
+              <td><button>Edit Audio</button></td>
+            </tr>
+
+            <tr>
+              <td>08:30 AM</td>
+              <td>Start of Class</td>
+              <td>bell.mp3</td>
+              <td><button>Edit Audio</button></td>
+            </tr>
+
+            <tr>
+              <td>10:00 AM</td>
+              <td>Recess</td>
+              <td>recess.mp3</td>
+              <td><button>Edit Audio</button></td>
+            </tr>
+          </tbody>
+
+        </table>
+
+      </section>
+
+    </main>
+
+  </section>
+
+  <script>
+    const el = document.getElementById('currentTime');
+    function pad(n){ return String(n).padStart(2,'0'); }
+    function renderTime(){
+      const d = new Date();
+      let h = d.getHours();
+      const m = pad(d.getMinutes());
+      const s = pad(d.getSeconds());
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12; if(h === 0) h = 12;
+      el.textContent = `${pad(h)}:${m}:${s} ${ampm}`;
+    }
+    renderTime();
+    setInterval(renderTime, 1000);
+  </script>
+
+</body>
+</html>
+

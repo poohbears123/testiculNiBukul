@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Management</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <section class="dashboard-page" style="display:flex;">
+    <aside class="sidebar">
+      <div>
+        <div class="profile-section">
+          <img src="/pfp.jpg" alt="Profile">
+          <h2><%= currentUser.role %></h2>
+        </div>
+
+        <nav class="menu">
+          <a href="/dashboard" class="">
+            <i class="fa-solid fa-gauge"></i>
+            Dashboard
+          </a>
+          <a href="/users" class="active">
+            <i class="fa-solid fa-users"></i>
+            User Management
+          </a>
+        </nav>
+      </div>
+
+      <div class="logout">
+        <form action="/logout" method="POST" style="margin:0;">
+          <button type="submit" style="all:unset; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; background:#e63946; color:white; text-decoration:none; padding:14px; border-radius:12px; transition:0.3s;">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Sign Out
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="page-title">
+        <h2>User Management</h2>
+        <p>Admin-only access</p>
+      </section>
+
+      <section class="table-section">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+          <h2 style="margin:0;">Users</h2>
+          <a href="/users/new" style="text-decoration:none;">
+            <button type="button">Add User</button>
+          </a>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Fullname</th>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Created</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (users && users.length) { %>
+              <% users.forEach(u => { %>
+                <tr>
+                  <td><%= u.id %></td>
+                  <td><%= u.fullname %></td>
+                  <td><%= u.username %></td>
+                  <td><%= u.role %></td>
+                  <td><%= u.created_at ? u.created_at.toISOString().slice(0,10) : '' %></td>
+                  <td>
+                    <a href="/users/<%= u.id %>/edit" style="text-decoration:none; margin-right:8px;">
+                      <button type="button">Edit</button>
+                    </a>
+                    <form action="/users/<%= u.id %>/delete" method="POST" style="display:inline;" onsubmit="return confirm('Delete this user?');">
+                      <button type="submit">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr><td colspan="6">No users found.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </section>
+</body>
+</html>
+

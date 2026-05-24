@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FCU Bell System</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+  <section class="login-page" <%= loggedIn ? 'style="display:none"' : '' %>>
+
+    <div class="background"></div>
+
+    <div class="login-container">
+
+      <div class="logo-section">
+        <img src="/FCU.jpg" alt="Logo">
+      </div>
+
+      <div class="portal-title">FCU School Bell System</div>
+
+      <form action="/login" method="POST">
+        <div class="input-group">
+          <input type="text" name="username" placeholder="Username" required />
+        </div>
+
+        <div class="input-group">
+          <input type="password" name="password" placeholder="Password" required />
+        </div>
+
+
+
+        <button type="submit" class="login-btn">SIGN IN</button>
+
+        <% if (typeof error !== 'undefined') { %>
+          <div class="error-text" style="color:#e63946; margin-top:14px; font-weight:bold;">
+            <%= error %>
+          </div>
+        <% } %>
+      </form>
+
+
+      <div class="footer-text">
+        Don't have an account? <span>Sign Here</span>
+      </div>
+
+    </div>
+  </section>
+
+
+</body>
+</html>
+
+
+

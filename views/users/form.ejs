@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= mode === 'create' ? 'Add User' : 'Edit User' %></title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <section class="dashboard-page" style="display:flex;">
+    <aside class="sidebar">
+      <div>
+        <div class="profile-section">
+          <img src="/pfp.jpg" alt="Profile">
+          <h2><%= currentUser.role %></h2>
+        </div>
+
+        <nav class="menu">
+          <a href="/dashboard" class="">
+            <i class="fa-solid fa-gauge"></i>
+            Dashboard
+          </a>
+          <a href="/users" class="active">
+            <i class="fa-solid fa-users"></i>
+            User Management
+          </a>
+        </nav>
+      </div>
+
+      <div class="logout">
+        <form action="/logout" method="POST" style="margin:0;">
+          <button type="submit" style="all:unset; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; background:#e63946; color:white; text-decoration:none; padding:14px; border-radius:12px; transition:0.3s;">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Sign Out
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="page-title">
+        <h2><%= mode === 'create' ? 'Add User' : 'Edit User' %></h2>
+        <p>Admin-only access</p>
+      </section>
+
+      <section class="table-section">
+        <form method="POST" action="<%= mode === 'create' ? '/users' : '/users/' + user.id %>">
+          <% if (error) { %>
+            <div style="color:#e63946; margin-bottom:16px; font-weight:bold;"> <%= error %> </div>
+          <% } %>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="input-group" style="margin:0;">
+              <label>Fullname</label>
+              <input type="text" name="fullname" value="<%= user.fullname %>" placeholder="Fullname" required />
+            </div>
+
+            <% if (mode === 'create') { %>
+              <div class="input-group" style="margin:0;">
+                <label>Username</label>
+                <input type="text" name="username" value="<%= user.username %>" placeholder="username" required />
+              </div>
+            <% } else { %>
+              <div class="input-group" style="margin:0;">
+                <label>Username</label>
+                <input type="text" value="<%= user.username %>" disabled />
+              </div>
+            <% } %>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div class="input-group" style="margin:0;">
+              <label>Role</label>
+              <select name="role" required style="width:100%; padding:16px; border:1px solid #d6d6d6; background:white; font-size:18px; border-radius:3px;">
+                <option value="Admin" <%= user.role === 'Admin' ? 'selected' : '' %>>Admin</option>
+                <option value="User" <%= user.role === 'User' ? 'selected' : '' %>>User</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div class="input-group" style="margin:0;">
+              <label><%= mode === 'create' ? 'Password' : 'New Password (optional)' %></label>
+              <input type="password" id="passwordInput" name="password" placeholder="Minimum 8 characters" <%= mode === 'create' ? 'required' : '' %> />
+            </div>
+
+            <div style="margin-top:10px; display:flex; align-items:center; gap:12px;">
+              <div style="flex:1; background:#e5e7eb; height:10px; border-radius:999px; overflow:hidden;">
+                <div id="passwordStrengthBar" style="width:0%; height:100%; background:#ef4444;"></div>
+              </div>
+              <div id="passwordStrengthText" style="min-width:90px; font-weight:bold; color:#64748b;">Strength: -</div>
+            </div>
+            <div style="margin-top:8px; font-size:13px; color:#64748b;">Use 8+ chars with letters, numbers, and symbols.</div>
+          </div>
+
+          <div style="display:flex; gap:12px; margin-top:22px;">
+            <a href="/dashboard" style="text-decoration:none; flex:1;">
+              <button type="button" style="width:100%; background:#64748b;">Back to Dashboard</button>
+            </a>
+            <button type="submit" style="flex:1; background:#13278f;">Save</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </section>
+  <script>
+    (function () {
+      const input = document.getElementById('passwordInput');
+      const bar = document.getElementById('passwordStrengthBar');
+      const text = document.getElementById('passwordStrengthText');
+      if (!input || !bar || !text) return;
+
+      function scorePassword(pw) {
+        const length = pw.length;
+        const hasLower = /[a-z]/.test(pw);
+        const hasUpper = /[A-Z]/.test(pw);
+        const hasNumber = /[0-9]/.test(pw);
+        const hasSymbol = /[^A-Za-z0-9]/.test(pw);
+
+        let score = 0;
+        if (length >= 8) score += 1;
+        if (length >= 12) score += 1;
+        if (hasLower && hasUpper) score += 1;
+        if (hasNumber) score += 1;
+        if (hasSymbol) score += 1;
+
+        return score; // 0..5
+      }
+
+      function render() {
+        const pw = input.value || '';
+        const s = scorePassword(pw);
+
+        let label = 'Too weak';
+        let pct = 10;
+        let color = '#ef4444';
+
+        if (pw.length === 0) {
+          label = '-';
+          pct = 0;
+          color = '#ef4444';
+        } else if (s <= 1) {
+          label = 'Weak';
+          pct = 25;
+          color = '#ef4444';
+        } else if (s <= 3) {
+          label = 'Medium';
+          pct = 55;
+          color = '#f59e0b';
+        } else {
+          label = 'Strong';
+          pct = 95;
+          color = '#10b981';
+        }
+
+        bar.style.width = pct + '%';
+        bar.style.background = color;
+        text.textContent = 'Strength: ' + label;
+      }
+
+      input.addEventListener('input', render);
+      render();
+    })();
+  </script>
+</body>
+</html>
+
+
+

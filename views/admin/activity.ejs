@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Activity</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <section class="dashboard-page" style="display:flex;">
+    <aside class="sidebar">
+      <div>
+        <div class="profile-section">
+          <img src="/pfp.jpg" alt="Profile">
+          <h2><%= currentUser && currentUser.role ? currentUser.role : '' %></h2>
+        </div>
+
+        <nav class="menu">
+          <a href="/dashboard" class="">
+            <i class="fa-solid fa-gauge"></i>
+            Dashboard
+          </a>
+          <a href="/users" class="">
+            <i class="fa-solid fa-users"></i>
+            User Management
+          </a>
+          <a href="/admin/activity" class="active">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            Activity
+          </a>
+        </nav>
+      </div>
+
+      <div class="logout">
+        <form action="/logout" method="POST" style="margin:0;">
+          <button type="submit" style="all:unset; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; background:#e63946; color:white; text-decoration:none; padding:14px; border-radius:12px; transition:0.3s;">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Sign Out
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="page-title">
+        <h2>Admin Activity Dashboard</h2>
+        <p>Recent system activity (from logs)</p>
+      </section>
+
+      <section class="table-section">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>User</th>
+              <th>Activity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (logs && logs.length) { %>
+              <% logs.forEach(l => { %>
+                <tr>
+                  <td><%= l.timestamp ? new Date(l.timestamp).toISOString().slice(0,19).replace('T',' ') : '' %></td>
+                  <td><%= l.username || (l.user_id ? 'User #' + l.user_id : 'System') %></td>
+                  <td><%= l.activity %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr><td colspan="3">No activity found.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </section>
+</body>
+</html>
+
